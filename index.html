@@ -136,6 +136,17 @@ body::before{
 /* info banner */
 .info-banner{background:rgba(0,238,255,.04);border:1px solid rgba(0,238,255,.15);border-radius:4px;padding:14px 18px;margin-bottom:24px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:2px;line-height:1.8;text-align:left;}
 .info-banner strong{color:var(--cyan);}
+
+/* VERDICT SCREENS */
+.verdict-w{text-align:center;padding:58px 20px;}
+.verdict-ico{font-size:5rem;display:block;margin-bottom:14px;}
+.verdict-dq h2{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;letter-spacing:6px;color:var(--red);text-transform:uppercase;margin-bottom:10px;filter:drop-shadow(0 0 18px rgba(255,45,85,.5));}
+.verdict-pass h2{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;letter-spacing:6px;color:var(--green);text-transform:uppercase;margin-bottom:10px;filter:drop-shadow(0 0 18px rgba(0,255,136,.5));}
+.verdict-w p{color:var(--dim);font-size:15px;line-height:1.7;max-width:480px;margin:0 auto 18px;}
+.verdict-acc{font-family:'Orbitron',monospace;font-size:3.5rem;font-weight:900;display:block;margin-bottom:6px;}
+.verdict-acc.ac-red{color:var(--red);filter:drop-shadow(0 0 18px rgba(255,45,85,.5));}
+.verdict-acc.ac-green{color:var(--green);filter:drop-shadow(0 0 18px rgba(0,255,136,.5));}
+.verdict-albl{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-bottom:22px;display:block;}
 </style>
 </head>
 <body>
@@ -261,21 +272,24 @@ body::before{
         <div class="ri"><span class="rv ao" id="r3c">--</span><span class="rl">Characters</span></div>
       </div>
     </div>
+    <!-- VERDICT BANNER — shown below results -->
+    <div id="verdict-banner"></div>
   </div>
 
 </div><!-- end .wrap -->
 
 <script>
 /* ══ CONFIG ══ */
-const L3_PARA = "Technology often relies on growth models like y = 2x + 5 to predict scaling Machine learning updates weights using w_new = w_old - lr * gradient. And encryption strength can be expressed with key_space = 2^n showing exponential security";
-const L3_SECS = 5 * 60;
+const L3_PARA = "Technology often relies on growth models like y = 2x + 5 to predict scaling Machine learning updates weights using w_new = w_old - lr * gradient And encryption strength can be expressed with key_space = 2^n showing exponential security";
+const L3_SECS = 4 * 60;
 
 /* ══ STATE ══ */
 let participant = {name:'',clg:'',branch:''};
+let audioStopped = false;
 let S = mkState();
 function mkState(){
   return {
-    l3Going:false, l3Start:null, l3End:null, l3Timer:null, l3Left:L3_SECS, r3:null
+    l3Going:false, l3Start:null, l3End:null, l3Timer:null, l3Left:L3_SECS, r3:null, timedOut:false
   };
 }
 
@@ -323,7 +337,7 @@ function submitDetails(){
 
 /* ══ LEVEL 3 ══ */
 function startL3(){
-  S=mkState();
+  S=mkState();audioStopped=false;
   $id('tmr3').textContent=fmt(L3_SECS);$id('tmr3').className='tmr';
   $id('tmr3').style.cssText='color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.45)';
   $id('pb3').style.width='0%';$id('wpm3').textContent='0';$id('wrd3').textContent='0';
@@ -352,11 +366,12 @@ function playAudio(){
     voices.find(v=>v.lang.startsWith('en'))||null;
   const words=L3_PARA.trim().split(/\s+/);let index=0;
   function speakNext(){
+    if(audioStopped){speechSynthesis.cancel();return;}
     if(index>=words.length){$id('btn-play').textContent='✓ Audio Complete';const ta=$id('inp3');if(ta)ta.focus();return;}
     const u=new SpeechSynthesisUtterance(words[index]);if(voice)u.voice=voice;
     u.lang='en-US';u.rate=0.9;u.pitch=1.0;u.volume=1.0;
-    u.onend=()=>{index++;setTimeout(speakNext,900);};
-    u.onerror=()=>{index++;setTimeout(speakNext,900);};
+    u.onend=()=>{index++;if(!audioStopped)setTimeout(speakNext,900);};
+    u.onerror=()=>{index++;if(!audioStopped)setTimeout(speakNext,900);};
     speechSynthesis.speak(u);
   }
   speakNext();
@@ -387,6 +402,9 @@ function tickL3(){
 
 function autoSubmitL3(){
   /* auto-submit when time runs out */
+  S.timedOut=true;
+  audioStopped=true;
+  speechSynthesis.cancel();
   S.l3End=Date.now();
   const typed=$id('inp3').value.trim();
   const secs=(S.l3End-S.l3Start)/1000;
@@ -400,7 +418,7 @@ function autoSubmitL3(){
 
 function submitL3(){
   if(!S.l3Going){alert('Please click Play Audio first, then type!');return;}
-  clearInterval(S.l3Timer);S.l3End=Date.now();speechSynthesis.cancel();
+  clearInterval(S.l3Timer);S.l3End=Date.now();audioStopped=true;speechSynthesis.cancel();
   const typed=$id('inp3').value.trim();const secs=(S.l3End-S.l3Start)/1000;
   function clean(str){return str.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
   const pWords=clean(L3_PARA).split(' ');const tWords=clean(typed).split(' ').filter(Boolean);
@@ -419,6 +437,34 @@ function showResults(){
   $id('r3a').className='rv '+(r3.acc>=80?'ag':r3.acc>=50?'ao':'ar');
   $id('r3c').textContent=r3.chars;
   $id('res-participant').textContent=participant.name.toUpperCase()+' · '+participant.clg+' · '+participant.branch;
+
+  /* ── VERDICT BANNER ── */
+  const banner=$id('verdict-banner');
+  if(r3.acc===100 && !S.timedOut){
+    banner.innerHTML=`
+      <div class="verdict-w verdict-pass">
+        <span class="verdict-ico">🏆</span>
+        <span class="verdict-acc ac-green">${r3.acc}%</span>
+        <span class="verdict-albl">Accuracy</span>
+        <h2>See You in the Next Round!</h2>
+        <p>Perfect accuracy achieved. You have successfully completed Round 2 and qualified for the next round. Well done!</p>
+      </div>`;
+  } else {
+    const reason = S.timedOut
+      ? 'Time ran out before submission. '
+      : r3.acc < 100
+        ? `Your accuracy was ${r3.acc}% — 100% accuracy is required to qualify. `
+        : '';
+    banner.innerHTML=`
+      <div class="verdict-w verdict-dq">
+        <span class="verdict-ico">✗</span>
+        <span class="verdict-acc ac-red">${r3.acc}%</span>
+        <span class="verdict-albl">Accuracy</span>
+        <h2>Disqualified</h2>
+        <p>${reason}100% accuracy is required to advance. Better luck next time!</p>
+      </div>`;
+  }
+
   show('results');
 }
 
