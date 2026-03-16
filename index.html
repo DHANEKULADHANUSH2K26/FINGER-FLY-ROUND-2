@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINGER FLY — Round 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:     #04080d;
+  --card:   #0a1420;
+  --card2:  #0e1d2e;
+  --cyan:   #00eeff;
+  --orange: #ff6b35;
+  --green:  #00ff88;
+  --red:    #ff2d55;
+  --text:   #cce8ff;
+  --dim:    #587a9a;
+  --border: rgba(0,238,255,0.15);
+  --gcyan:  0 0 22px rgba(0,238,255,0.4);
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,238,255,0.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,238,255,0.018) 1px,transparent 1px);
+  background-size:44px 44px;
+  pointer-events:none;z-index:0;
+}
+#space-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 20px 60px;}
+
+/* HEADER */
+.hdr{text-align:center;padding:34px 0 20px;}
+.hdr .tag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:7px;color:var(--orange);text-transform:uppercase;margin-bottom:10px;display:block;}
+.hdr h1{font-family:'Orbitron',monospace;font-size:clamp(2.6rem,9vw,5rem);font-weight:900;letter-spacing:10px;line-height:1;background:linear-gradient(130deg,var(--cyan) 0%,#ffffff 45%,var(--orange) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 26px rgba(0,238,255,.5));}
+.hdr .sub{margin-top:10px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:5px;color:var(--dim);text-transform:uppercase;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--orange),transparent);opacity:.45;margin:6px 0 26px;}
+
+.screen{display:none;}
+.screen.active{display:block;animation:fin .3s ease;}
+@keyframes fin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* SCARD */
+.scard{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:38px 32px 32px;text-align:center;position:relative;}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--orange));border-radius:6px 6px 0 0;}
+.scard h2{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:5px;color:var(--cyan);margin-bottom:26px;text-transform:uppercase;}
+
+.lv-box-solo{background:var(--card2);border-radius:4px;padding:24px 20px;border-top:2px solid var(--orange);text-align:left;margin-bottom:24px;}
+.lv-box-solo .num{font-family:'Orbitron',monospace;font-size:2.6rem;font-weight:900;line-height:1;opacity:.22;color:var(--orange);}
+.lv-box-solo .ttl{font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:3px;text-transform:uppercase;margin:10px 0 6px;color:var(--orange);}
+.lv-box-solo .dsc{font-size:14px;color:var(--text);line-height:1.6;}
+
+.rules-row{display:flex;gap:12px;margin-bottom:26px;flex-wrap:wrap;}
+.rpill{flex:1;min-width:150px;background:rgba(255,45,85,.06);border:1px solid rgba(255,45,85,.22);border-radius:4px;padding:11px 13px;font-size:13px;color:var(--text);line-height:1.5;}
+.rpill strong{color:var(--red);font-size:11px;letter-spacing:1px;display:block;margin-bottom:2px;}
+
+.btn{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:13px 36px;border:none;border-radius:2px;cursor:pointer;transition:all .18s;}
+.btn-c{background:linear-gradient(135deg,var(--cyan),#0077ff);color:#000;font-weight:700;box-shadow:var(--gcyan);}
+.btn-c:hover{transform:translateY(-2px);box-shadow:0 0 34px rgba(0,238,255,.65);}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.badge{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:4px;padding:6px 14px;border-radius:2px;text-transform:uppercase;}
+.badge.b3{border:1px solid var(--orange);color:var(--orange);background:rgba(255,107,53,.07);}
+.tmr-wrap{text-align:right;}
+.tmr-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;}
+.tmr{font-family:'Orbitron',monospace;font-size:2rem;font-weight:700;color:var(--green);text-shadow:0 0 16px rgba(0,255,136,.45);line-height:1.1;}
+.tmr.warn{color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.5);}
+.tmr.crit{color:var(--red);text-shadow:0 0 16px rgba(255,45,85,.5);animation:blk .5s infinite;}
+@keyframes blk{50%{opacity:.3;}}
+
+.pbar-w{height:2px;background:var(--card2);margin-bottom:14px;border-radius:2px;overflow:hidden;}
+.pbar{height:100%;background:linear-gradient(90deg,var(--orange),var(--cyan));border-radius:2px;transition:width .25s;}
+
+.stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.sc{flex:1;min-width:90px;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:8px 12px;text-align:center;}
+.sc .v{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;color:var(--orange);display:block;}
+.sc .l{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);display:block;margin-top:1px;}
+
+.ta-w{margin-bottom:12px;}
+.ta-w textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:16px 18px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:14px;line-height:1.8;resize:none;outline:none;min-height:96px;caret-color:var(--cyan);transition:border-color .2s;}
+.ta-w textarea:focus{border-color:var(--cyan);}
+.ta-w textarea.blind{color:var(--text);caret-color:var(--cyan);}
+
+.vrow{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.vbtn{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;padding:9px 18px;border:1px solid var(--orange);background:rgba(255,107,53,.08);color:var(--orange);border-radius:2px;cursor:pointer;transition:background .2s;}
+.vbtn:hover:not(:disabled){background:rgba(255,107,53,.2);}
+.vbtn:disabled{opacity:.35;cursor:not-allowed;}
+
+.btn-row{display:flex;justify-content:flex-end;margin-top:4px;}
+
+/* DQ */
+.dq-w{text-align:center;padding:58px 20px;}
+.dq-ico{font-size:5rem;display:block;margin-bottom:14px;}
+.dq-w h2{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;letter-spacing:6px;color:var(--red);text-transform:uppercase;margin-bottom:10px;filter:drop-shadow(0 0 18px rgba(255,45,85,.5));}
+.dq-w p{color:var(--dim);font-size:15px;line-height:1.7;max-width:480px;margin:0 auto 26px;}
+
+/* RESULTS */
+.res-title{font-family:'Orbitron',monospace;font-size:clamp(1.1rem,4vw,1.8rem);font-weight:900;letter-spacing:6px;text-align:center;background:linear-gradient(130deg,var(--cyan),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:22px;filter:drop-shadow(0 0 16px rgba(0,238,255,.3));}
+.total-box{background:var(--card2);border:1px solid var(--orange);border-radius:6px;padding:24px;text-align:center;margin-bottom:18px;box-shadow:0 0 22px rgba(255,107,53,.3);}
+.total-box .bt{font-family:'Orbitron',monospace;font-size:clamp(2.8rem,9vw,4.8rem);font-weight:900;color:var(--orange);display:block;filter:drop-shadow(0 0 22px rgba(255,107,53,.5));}
+.total-box .bl{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--dim);text-transform:uppercase;margin-top:6px;display:block;}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:22px;margin-bottom:14px;position:relative;}
+.rcard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:6px 6px 0 0;}
+.rcard.r3::after{background:var(--orange);}
+.rcard h3{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-bottom:16px;}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;}
+.ri{text-align:center;}
+.ri .rv{font-family:'Orbitron',monospace;font-size:2.1rem;font-weight:900;display:block;line-height:1;}
+.ri .rl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-top:4px;display:block;}
+.ag{color:var(--green)!important;}
+.ao{color:var(--orange)!important;}
+.ar{color:var(--red)!important;}
+.ac{color:var(--cyan)!important;}
+
+/* FIELDS */
+.field-wrap{text-align:left;margin-bottom:18px;}
+.field-lbl{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.field-inp{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:13px 16px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:14px;outline:none;transition:border-color .2s;caret-color:var(--cyan);}
+.field-inp:focus{border-color:var(--cyan);}
+.field-inp::placeholder{color:var(--dim);}
+
+/* info banner */
+.info-banner{background:rgba(0,238,255,.04);border:1px solid rgba(0,238,255,.15);border-radius:4px;padding:14px 18px;margin-bottom:24px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:2px;line-height:1.8;text-align:left;}
+.info-banner strong{color:var(--cyan);}
+</style>
+</head>
+<body>
+<canvas id="space-canvas"></canvas>
+<div class="wrap">
+
+  <div class="hdr">
+    <span class="tag">Technical Fest — Typing Challenge</span>
+    <h1>FINGER FLY</h1>
+    <div class="sub">Round 2 · Blind Type — Final Challenge</div>
+  </div>
+  <div class="divider"></div>
+
+  <!-- DETAILS -->
+  <div class="screen active" id="screen-details">
+    <div class="scard">
+      <h2>Participant Verification</h2>
+      <p style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:2px;margin-bottom:28px;">Enter the same name and college you used in Levels 1 &amp; 2.</p>
+      <div class="field-wrap">
+        <label class="field-lbl">Full Name <span style="color:var(--dim);font-size:9px;letter-spacing:2px;">(this name will be used for certificates)</span></label>
+        <input type="text" id="inp-name" class="field-inp" placeholder="Enter your full name" autocomplete="off" spellcheck="false"/>
+      </div>
+      <div class="field-wrap">
+        <label class="field-lbl">College Name</label>
+        <input type="text" id="inp-clg" class="field-inp" placeholder="Enter your college name" autocomplete="off" spellcheck="false"/>
+      </div>
+      <div class="field-wrap">
+        <label class="field-lbl">Branch Name</label>
+        <input type="text" id="inp-branch" class="field-inp" placeholder="Enter your branch / department" autocomplete="off" spellcheck="false"/>
+      </div>
+      <div id="details-err" style="color:var(--red);font-family:'Share Tech Mono',monospace;font-size:12px;min-height:18px;margin-bottom:16px;"></div>
+      <button class="btn btn-c" onclick="submitDetails()">Proceed to Round 2</button>
+    </div>
+  </div>
+
+  <!-- NO ATTEMPT -->
+  <div class="screen" id="screen-noattempt">
+    <div class="dq-w">
+      <span class="dq-ico">🚫</span>
+      <h2>No Attempts Left</h2>
+      <p id="noattempt-msg">You have already attempted Round 2. Only one attempt is allowed per participant.</p>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div class="screen" id="screen-start">
+    <div class="scard">
+      <h2>Instructions</h2>
+      <div class="lv-box-solo">
+        <div class="num">02</div>
+        <div class="ttl">Blind Type</div>
+        <div class="dsc">A paragraph will be read aloud by the audio system. The text is completely hidden — you cannot see it at any point. Listen carefully and type exactly what you hear. Your accuracy score will be calculated at the end.</div>
+      </div>
+      <div class="info-banner">
+        <strong>How it works:</strong><br>
+        1. Press <strong style="color:var(--orange)">▶ Play Audio</strong> to hear the paragraph read word by word.<br>
+        2. Type what you hear in the text box below.<br>
+        3. The timer starts when you press Play and ends automatically after 10 minutes.<br>
+        4. Press <strong style="color:var(--orange)">Submit Round 2</strong> when done.
+      </div>
+      <div class="rules-row">
+        <div class="rpill"><strong>⚠ No Copy-Paste</strong>Paste is completely blocked. Any attempt will be ignored.</div>
+        <div class="rpill"><strong>⚠ Audio Plays Once</strong>The Play button works only one time. Listen carefully before typing.</div>
+        <div class="rpill"><strong>⚠ Timer Auto-Ends</strong>When the 10-minute timer runs out, your attempt is automatically submitted with whatever you have typed.</div>
+        <div class="rpill"><strong>⚠ One Attempt Only</strong>You get exactly one attempt at this round. There is no restart once you begin.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:rgba(0,238,255,.04);border:1px solid rgba(0,238,255,.15);border-radius:4px;padding:14px 18px;margin-bottom:22px;cursor:pointer;" onclick="toggleCheck()">
+        <div id="chk-box" style="width:20px;height:20px;border:2px solid var(--dim);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;"></div>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:2px;">Did you read the instructions carefully?</span>
+      </div>
+      <button class="btn btn-c" id="start-btn" onclick="startL3()" style="opacity:.35;cursor:not-allowed;pointer-events:none;">Begin Round 2</button>
+    </div>
+  </div>
+
+  <!-- DQ / ERROR -->
+  <div class="screen" id="screen-dq">
+    <div class="dq-w">
+      <span class="dq-ico">✗</span>
+      <h2>Time's Up</h2>
+      <p id="dq-msg">Your time limit has expired.</p>
+    </div>
+  </div>
+
+  <!-- LEVEL 3 -->
+  <div class="screen" id="screen-l3">
+    <div class="topbar">
+      <div class="badge b3">🎧 Round 02 — Blind Type</div>
+      <div class="tmr-wrap">
+        <div class="tmr-lbl">Time Left</div>
+        <div class="tmr" id="tmr3" style="color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.45)">10:00</div>
+      </div>
+    </div>
+    <div class="pbar-w"><div class="pbar" id="pb3" style="width:0%"></div></div>
+    <div class="stats">
+      <div class="sc"><span class="v" id="wpm3">0</span><span class="l">WPM</span></div>
+      <div class="sc"><span class="v" id="wrd3">0</span><span class="l">Words Typed</span></div>
+    </div>
+    <div class="vrow">
+      <button class="vbtn" id="btn-play" onclick="playAudio()">▶ Play Audio</button>
+    </div>
+    <div class="ta-w">
+      <textarea id="inp3" class="blind" rows="3" placeholder="Type here after listening to the audio..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-c" onclick="submitL3()">Submit Round 2</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="res-title">Round 2 — Complete</div>
+    <div id="res-participant" style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:3px;margin-bottom:18px;"></div>
+    <div class="total-box">
+      <span class="bt" id="r3t-total">--:--</span>
+      <span class="bl">Time Taken — Round 2</span>
+    </div>
+    <div class="rcard r3">
+      <h3>Round 02 — Blind Type</h3>
+      <div class="rgrid">
+        <div class="ri"><span class="rv ao" id="r3t">--</span><span class="rl">Time Taken</span></div>
+        <div class="ri"><span class="rv ag" id="r3w">--</span><span class="rl">WPM</span></div>
+        <div class="ri"><span class="rv" id="r3a">--</span><span class="rl">Accuracy</span></div>
+        <div class="ri"><span class="rv ao" id="r3c">--</span><span class="rl">Characters</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .wrap -->
+
+<script>
+/* ══ CONFIG ══ */
+const L3_PARA = "mathematics is widely used in technology and problem solving important equations include x = (-b +- sqrt(b² - 4ac)) / (2a) and a² + b² = c² another useful formula is lim(x→0) (sin x / x) = 1 which is used in calculus";
+const L3_SECS = 5 * 60;
+
+/* ══ STATE ══ */
+let participant = {name:'',clg:'',branch:''};
+let S = mkState();
+function mkState(){
+  return {
+    l3Going:false, l3Start:null, l3End:null, l3Timer:null, l3Left:L3_SECS, r3:null
+  };
+}
+
+function $id(id){return document.getElementById(id);}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$id('screen-'+id).classList.add('active');}
+
+/* ══ REGISTRATION ══ */
+let checked2 = false;
+function toggleCheck(){
+  checked2 = !checked2;
+  const box = $id('chk-box');
+  const btn = $id('start-btn');
+  if(checked2){
+    box.style.border='2px solid var(--cyan)';
+    box.style.background='rgba(0,238,255,.15)';
+    box.innerHTML='<svg width="12" height="10" viewBox="0 0 12 10" fill="none"><polyline points="1,5 4.5,8.5 11,1" stroke="#00eeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.style.opacity='1';btn.style.cursor='pointer';btn.style.pointerEvents='auto';
+  } else {
+    box.style.border='2px solid var(--dim)';box.style.background='transparent';box.innerHTML='';
+    btn.style.opacity='.35';btn.style.cursor='not-allowed';btn.style.pointerEvents='none';
+  }
+}
+function submitDetails(){
+  const name=$id('inp-name').value.trim();
+  const clg=$id('inp-clg').value.trim();
+  const branch=$id('inp-branch').value.trim();
+  const err=$id('details-err');
+  if(!name){err.textContent='⚠ Please enter your full name.';return;}
+  if(name.split(/\s+/).filter(Boolean).length<2){err.textContent='⚠ Please enter your full name (first and last name).';return;}
+  if(!clg){err.textContent='⚠ Please enter your college name.';return;}
+  if(!branch){err.textContent='⚠ Please enter your branch / department.';return;}
+  err.textContent='';
+  const key='fingerfly_p2_'+name.toLowerCase().replace(/\s+/g,'_')+'_'+clg.toLowerCase().replace(/\s+/g,'_');
+  const existing=localStorage.getItem(key);
+  if(existing){
+    try{const data=JSON.parse(existing);$id('noattempt-msg').textContent=`${data.name} from ${data.clg} has already completed Round 2 on ${new Date(data.time).toLocaleString()}. Only one attempt is allowed per participant.`;}
+    catch(e){$id('noattempt-msg').textContent=`This participant has already completed Round 2. Only one attempt is allowed per participant.`;}
+    show('noattempt');return;
+  }
+  localStorage.setItem(key,JSON.stringify({name,clg,branch,time:new Date().toISOString()}));
+  participant={name,clg,branch};
+  show('start');
+}
+
+/* ══ LEVEL 3 ══ */
+function startL3(){
+  S=mkState();
+  $id('tmr3').textContent=fmt(L3_SECS);$id('tmr3').className='tmr';
+  $id('tmr3').style.cssText='color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.45)';
+  $id('pb3').style.width='0%';$id('wpm3').textContent='0';$id('wrd3').textContent='0';
+  $id('btn-play').textContent='▶ Play Audio';$id('btn-play').disabled=false;
+  show('l3');
+  const old=$id('inp3');const ta=old.cloneNode(false);ta.className='blind';ta.value='';ta.id='inp3';
+  ta.setAttribute('placeholder','Type here what you hear...');
+  ta.setAttribute('autocomplete','off');ta.setAttribute('autocorrect','off');
+  ta.setAttribute('autocapitalize','off');ta.setAttribute('spellcheck','false');ta.setAttribute('rows','3');
+  old.parentNode.replaceChild(ta,old);
+  ta.addEventListener('input',onL3);
+  ta.addEventListener('paste',e=>e.preventDefault());ta.addEventListener('copy',e=>e.preventDefault());
+  ta.addEventListener('cut',e=>e.preventDefault());ta.addEventListener('contextmenu',e=>e.preventDefault());
+  setTimeout(()=>ta.focus(),100);
+}
+
+function playAudio(){
+  $id('btn-play').disabled=true;$id('btn-play').textContent='🔊 Playing...';
+  speechSynthesis.cancel();
+  const voices=speechSynthesis.getVoices();
+  const voice=
+    voices.find(v=>v.lang==='en-IN'&&v.localService)||
+    voices.find(v=>v.lang==='en-GB'&&v.localService)||
+    voices.find(v=>v.lang==='en-US'&&v.localService)||
+    voices.find(v=>v.lang.startsWith('en')&&v.localService)||
+    voices.find(v=>v.lang.startsWith('en'))||null;
+  const words=L3_PARA.trim().split(/\s+/);let index=0;
+  function speakNext(){
+    if(index>=words.length){$id('btn-play').textContent='✓ Audio Complete';const ta=$id('inp3');if(ta)ta.focus();return;}
+    const u=new SpeechSynthesisUtterance(words[index]);if(voice)u.voice=voice;
+    u.lang='en-US';u.rate=0.9;u.pitch=1.0;u.volume=1.0;
+    u.onend=()=>{index++;setTimeout(speakNext,900);};
+    u.onerror=()=>{index++;setTimeout(speakNext,900);};
+    speechSynthesis.speak(u);
+  }
+  speakNext();
+  if(!S.l3Going){S.l3Going=true;S.l3Start=Date.now();tickL3();}
+}
+
+function onL3(){
+  const typed=$id('inp3').value;
+  const ws=typed.trim().split(/\s+/).filter(Boolean).length;
+  const mins=S.l3Start?(Date.now()-S.l3Start)/60000:0;
+  $id('wpm3').textContent=mins>0?Math.round(ws/mins):0;
+  $id('wrd3').textContent=ws;
+  const pct=Math.min(100,Math.round(typed.length/L3_PARA.length*100));
+  $id('pb3').style.width=pct+'%';
+}
+
+function tickL3(){
+  S.l3Left=L3_SECS;
+  S.l3Timer=setInterval(()=>{
+    S.l3Left--;const el=$id('tmr3');el.textContent=fmt(S.l3Left);
+    el.style.cssText='';el.className='tmr';
+    if(S.l3Left<=30){el.className='tmr crit';}
+    else if(S.l3Left<=60){el.style.cssText='color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.45)';el.className='tmr warn';}
+    else{el.style.cssText='color:var(--orange);text-shadow:0 0 16px rgba(255,107,53,.45)';}
+    if(S.l3Left<=0){clearInterval(S.l3Timer);speechSynthesis.cancel();autoSubmitL3();}
+  },1000);
+}
+
+function autoSubmitL3(){
+  /* auto-submit when time runs out */
+  S.l3End=Date.now();
+  const typed=$id('inp3').value.trim();
+  const secs=(S.l3End-S.l3Start)/1000;
+  function clean(str){return str.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+  const pWords=clean(L3_PARA).split(' ');
+  const tWords=clean(typed).split(' ').filter(Boolean);
+  let cor=0;for(let i=0;i<pWords.length;i++){if(tWords[i]&&tWords[i]===pWords[i])cor++;}
+  const acc=Math.round(cor/pWords.length*100);const wpm=Math.round(pWords.length/(secs/60));
+  S.r3={secs,wpm,acc,chars:typed.length};showResults();
+}
+
+function submitL3(){
+  if(!S.l3Going){alert('Please click Play Audio first, then type!');return;}
+  clearInterval(S.l3Timer);S.l3End=Date.now();speechSynthesis.cancel();
+  const typed=$id('inp3').value.trim();const secs=(S.l3End-S.l3Start)/1000;
+  function clean(str){return str.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+  const pWords=clean(L3_PARA).split(' ');const tWords=clean(typed).split(' ').filter(Boolean);
+  let cor=0;for(let i=0;i<pWords.length;i++){if(tWords[i]&&tWords[i]===pWords[i])cor++;}
+  const acc=Math.round(cor/pWords.length*100);const wpm=Math.round(pWords.length/(secs/60));
+  S.r3={secs,wpm,acc,chars:typed.length};showResults();
+}
+
+/* ══ RESULTS ══ */
+function showResults(){
+  const r3=S.r3;
+  $id('r3t-total').textContent=fmt(r3.secs);
+  $id('r3t').textContent=fmt(r3.secs);
+  $id('r3w').textContent=r3.wpm;
+  $id('r3a').textContent=r3.acc+'%';
+  $id('r3a').className='rv '+(r3.acc>=80?'ag':r3.acc>=50?'ao':'ar');
+  $id('r3c').textContent=r3.chars;
+  $id('res-participant').textContent=participant.name.toUpperCase()+' · '+participant.clg+' · '+participant.branch;
+  show('results');
+}
+
+/* ══ SPACE BACKGROUND ══ */
+window.addEventListener('load',()=>{
+  speechSynthesis.getVoices();
+  $id('inp-name').addEventListener('keydown',e=>{if(e.key==='Enter')$id('inp-clg').focus();});
+  $id('inp-clg').addEventListener('keydown',e=>{if(e.key==='Enter')$id('inp-branch').focus();});
+  $id('inp-branch').addEventListener('keydown',e=>{if(e.key==='Enter')submitDetails();});
+  initSpace();
+});
+speechSynthesis.onvoiceschanged=()=>{speechSynthesis.getVoices();};
+function initSpace(){
+  const canvas=$id('space-canvas');const ctx=canvas.getContext('2d');
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const STAR_COUNT=160;
+  const stars=Array.from({length:STAR_COUNT},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*1.4+0.3,base:Math.random(),phase:Math.random()*Math.PI*2,speed:0.4+Math.random()*0.8}));
+  function makeRocket(){
+    const side=Math.floor(Math.random()*4);let x,y,angle;const w=canvas.width,h=canvas.height;
+    if(side===0){x=Math.random()*w*0.7+w*0.1;y=h+40;angle=-(Math.PI/2)+(Math.random()-.5)*.5;}
+    else if(side===1){x=-40;y=Math.random()*h*.8+h*.1;angle=(Math.random()-.5)*.6;}
+    else if(side===2){x=w+40;y=Math.random()*h*.8+h*.1;angle=Math.PI+(Math.random()-.5)*.6;}
+    else{x=Math.random()*w*.4;y=h+40;angle=-Math.PI/2+.3+Math.random()*.3;}
+    return{x,y,angle,speed:0.6+Math.random()*1.0,scale:0.55+Math.random()*0.6,trail:[],opacity:0.55+Math.random()*0.35,color:Math.random()>.5?'#00eeff':'#ff6b35'};
+  }
+  let rockets=[];
+  setInterval(()=>{if(rockets.length<6)rockets.push(makeRocket());},2200);
+  setTimeout(()=>rockets.push(makeRocket()),300);setTimeout(()=>rockets.push(makeRocket()),1100);
+  function drawRocket(ctx,rx,ry,angle,scale,opacity,color){
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle+Math.PI/2);ctx.scale(scale,scale);ctx.globalAlpha=opacity;
+    ctx.beginPath();ctx.moveTo(0,-18);ctx.bezierCurveTo(6,-10,6,2,5,10);ctx.lineTo(-5,10);ctx.bezierCurveTo(-6,2,-6,-10,0,-18);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.beginPath();ctx.arc(0,-6,3,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fill();
+    ctx.beginPath();ctx.moveTo(-5,6);ctx.lineTo(-11,14);ctx.lineTo(-5,10);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.beginPath();ctx.moveTo(5,6);ctx.lineTo(11,14);ctx.lineTo(5,10);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.beginPath();ctx.moveTo(-4,10);ctx.bezierCurveTo(-3,18+Math.random()*6,3,18+Math.random()*6,4,10);ctx.closePath();
+    const fg=ctx.createLinearGradient(0,10,0,22);fg.addColorStop(0,'rgba(255,180,0,0.9)');fg.addColorStop(1,'rgba(255,80,0,0)');ctx.fillStyle=fg;ctx.fill();
+    ctx.restore();
+  }
+  let t=0;
+  function frame(){
+    requestAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height);t+=0.016;
+    stars.forEach(s=>{
+      const opacity=0.2+s.base*0.5+Math.sin(t*s.speed+s.phase)*0.25;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,230,255,${Math.max(0,Math.min(1,opacity))})`;ctx.fill();
+      if(s.r>1.1&&Math.sin(t*s.speed+s.phase)>0.7){ctx.strokeStyle=`rgba(180,230,255,${opacity*.5})`;ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(s.x-s.r*3,s.y);ctx.lineTo(s.x+s.r*3,s.y);ctx.moveTo(s.x,s.y-s.r*3);ctx.lineTo(s.x,s.y+s.r*3);ctx.stroke();}
+    });
+    rockets=rockets.filter(r=>{
+      r.x+=Math.cos(r.angle)*r.speed*2;r.y+=Math.sin(r.angle)*r.speed*2;
+      r.trail.push({x:r.x,y:r.y});if(r.trail.length>28)r.trail.shift();
+      for(let i=1;i<r.trail.length;i++){const prog=i/r.trail.length;ctx.beginPath();ctx.moveTo(r.trail[i-1].x,r.trail[i-1].y);ctx.lineTo(r.trail[i].x,r.trail[i].y);ctx.globalAlpha=prog*r.opacity*0.35;ctx.strokeStyle=r.color;ctx.lineWidth=prog*2*r.scale;ctx.stroke();ctx.globalAlpha=1;}
+      drawRocket(ctx,r.x,r.y,r.angle,r.scale,r.opacity,r.color);
+      const m=120,w=canvas.width,h=canvas.height;return!(r.x<-m||r.x>w+m||r.y<-m||r.y>h+m);
+    });
+  }
+  frame();
+}
+</script>
+</body>
+</html>
